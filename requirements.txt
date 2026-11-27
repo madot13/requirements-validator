@@ -1,0 +1,7 @@
+Flask>=3.1,<4
+defusedxml>=0.7,<1
+openpyxl>=3.1,<4
+pypdf>=5.7,<7
+pydantic>=2.11,<3
+python-docx>=1.2,<2
+python-dotenv>=1.0,<2

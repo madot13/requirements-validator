@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Проверка требований и уточнение замечаний">
+  <title>Ревью ТЗ</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К результатам проверки</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/" aria-label="Ревью ТЗ, главная">
+        <span class="brand-icon" aria-hidden="true"></span>
+        Ревью ТЗ
+      </a>
+      <div class="top-actions">
+        <button class="button quiet" id="open-upload" type="button"><span aria-hidden="true">+</span> Загрузить ТЗ</button>
+        <a class="button primary" id="download" hidden download><span aria-hidden="true">↓</span> Скачать отчёт</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="loading" class="empty" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <h1 id="loading-title">Открываем проверку</h1>
+      <p id="loading-text">Загружаем результаты…</p>
+    </section>
+
+    <section id="empty" class="empty" hidden>
+      <h1>Проверка требований</h1>
+      <p>Загрузите ТЗ, чтобы увидеть замечания и вопросы к аналитику.</p>
+      <button class="button primary" id="empty-upload" type="button">Загрузить ТЗ</button>
+    </section>
+
+    <div id="review" hidden>
+      <div class="document-heading">
+        <p class="document-type" id="document-type"></p>
+        <h1 id="document-title"></h1>
+        <div class="metadata"><span class="file-icon" aria-hidden="true"></span><span id="filename"></span><span aria-hidden="true">·</span><span id="model"></span></div>
+      </div>
+
+      <div class="overview">
+        <dl class="metrics">
+          <div><dt>Требований</dt><dd id="requirement-count">—</dd></div>
+          <div><dt>Замечаний</dt><dd id="finding-count">—</dd></div>
+          <div><dt>Блокирующих</dt><dd id="blocker-count">—</dd></div>
+        </dl>
+        <p class="outcome" id="outcome"></p>
+      </div>
+
+      <div class="workbench">
+        <div class="tabs" role="tablist" aria-label="Разделы проверки">
+          <button type="button" id="tab-findings" role="tab" aria-controls="findings-panel" aria-selected="true">Замечания</button>
+          <button type="button" id="tab-requirements" role="tab" aria-controls="requirements-panel" aria-selected="false" tabindex="-1">Требования</button>
+          <button type="button" id="tab-source" role="tab" aria-controls="source-panel" aria-selected="false" tabindex="-1">Исходник</button>
+        </div>
+        <section class="findings" id="findings-panel" role="tabpanel" aria-labelledby="tab-findings">
+          <aside class="finding-sidebar" aria-label="Список замечаний">
+            <div class="sidebar-header">
+              <label for="filter">Статус</label>
+              <select id="filter">
+                <option value="all">Все замечания</option>
+                <option value="blocker">Блокирующие</option>
+                <option value="open">Открытые</option>
+                <option value="clarified">Уточнённые</option>
+              </select>
+              <select class="mobile-finding" id="mobile-finding" aria-label="Выбранное замечание"></select>
+            </div>
+            <ul id="finding-list" class="finding-list"></ul>
+          </aside>
+          <article id="finding-detail" class="finding-detail" aria-label="Выбранное замечание"></article>
+        </section>
+        <section class="requirements" id="requirements-panel" role="tabpanel" aria-labelledby="tab-requirements" hidden>
+          <div class="panel-heading">
+            <h2>Реестр требований</h2>
+            <label class="visually-hidden" for="requirement-search">Поиск по требованиям</label>
+            <input type="search" id="requirement-search" placeholder="Найти требование">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">ID</th><th scope="col">Формулировка</th><th scope="col">Источник</th></tr></thead>
+              <tbody id="requirement-table"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="source" id="source-panel" role="tabpanel" aria-labelledby="tab-source" hidden>
+          <div class="panel-heading"><h2>Текст документа</h2><span id="source-count"></span></div>
+          <div id="source-lines" class="source-lines" tabindex="0" aria-label="Строки исходного документа"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="upload-dialog" aria-labelledby="upload-title">
+    <div class="dialog-heading">
+      <h2 id="upload-title">Загрузить ТЗ</h2>
+      <form method="dialog"><button class="close" type="submit" aria-label="Закрыть">×</button></form>
+    </div>
+    <form id="upload-form">
+      <label class="dropzone" id="dropzone" for="file-input">
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <strong id="drop-title">Выберите файл или перетащите сюда</strong>
+        <span id="upload-formats">PDF с текстом, DOCX, XLSX, Markdown, TXT, CSV, TSV · до 12 МБ</span>
+      </label>
+      <input class="visually-hidden" type="file" id="file-input" name="document"
+             accept=".pdf,.docx,.xlsx,.md,.markdown,.txt,.csv,.tsv" aria-describedby="upload-formats">
+      <p class="form-error" id="upload-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button quiet" type="button" id="open-example" hidden>Открыть пример</button>
+        <button class="button primary" id="upload-submit" type="submit" disabled>Проверить документ</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
